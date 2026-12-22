@@ -178,19 +178,9 @@ Notes:
 
 ## Documents
 
-- `MANUAL_TESTING.md`: the hand-testing checklist
 - `cr/README.md`, `cr/docs/`: Control Room, deployment, operator and RJ guides, venue PA, handover, licensing questions
 - `college-radio/README.md`, `college-radio/docs/`: website settings, HLS and CDN notes, load testing
 
-## Before you push to GitHub
-
-The root has no `.gitignore` of its own, so add one first, otherwise `TEST_LOGINS.txt` (your test passwords) is committed:
-```powershell
-"TEST_LOGINS.txt`nnode_modules`n.next`n.env`n.env.local" | Out-File -Encoding ascii .gitignore
-git init
-git add .
-git status
-```
 Check that no `.env*` file and no `TEST_LOGINS.txt` appear in the list. Use a private repo for now.
 
 ## Music licensing
