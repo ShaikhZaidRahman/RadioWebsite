@@ -1,0 +1,107 @@
+# app + worker + PostgreSQL. Setup, HTTPS, AzuraCast wiring and backups: docs/DEPLOY.md.
+# Settings come from ./.env (cp .env.docker.example .env). No secrets belong in this file.
+name: college-radio
+
+x-app: &app
+  image: college-radio-control-room:local
+  restart: unless-stopped
+  init: true
+  volumes:
+    - data:/app/data
+    - audio:/app/data/audio      # shared with AzuraCast's Liquidsoap as cr_dir
+  environment:
+    DATABASE_URL: postgres://cr:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/cr
+    DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+    SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+    DATA_DIR: /app/data
+    WORKER_MODE: external
+    WORKER_TICK_MS: ${WORKER_TICK_MS:-1000}
+    WORKER_LEASE_MS: ${WORKER_LEASE_MS:-30000}
+    WORKER_SCHEDULE_MAX_LATE_SEC: ${WORKER_SCHEDULE_MAX_LATE_SEC:-300}
+    WORKER_PENDING_MAX_AGE_SEC: ${WORKER_PENDING_MAX_AGE_SEC:-300}
+    TRUST_PROXY: ${TRUST_PROXY:-false}
+    MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+    MAX_IMAGE_MB: ${MAX_IMAGE_MB:-2}
+    AZURACAST_BASE_URL: ${AZURACAST_BASE_URL:-}
+    AZURACAST_STATION_ID: ${AZURACAST_STATION_ID:-}
+    AZURACAST_API_KEY: ${AZURACAST_API_KEY:-}
+    LIVE_SOURCE_HOST: ${LIVE_SOURCE_HOST:-}
+    LIVE_SOURCE_PORT: ${LIVE_SOURCE_PORT:-}
+    LIVE_SOURCE_MOUNT: ${LIVE_SOURCE_MOUNT:-}
+    LIVE_SOURCE_USER: ${LIVE_SOURCE_USER:-}
+    LIVE_SOURCE_PASSWORD: ${LIVE_SOURCE_PASSWORD:-}
+    LIVE_SOURCE_TLS: ${LIVE_SOURCE_TLS:-}
+    LIVE_MIC_IDLE_SEC: ${LIVE_MIC_IDLE_SEC:-}
+    LIVE_MIC_MAX_MINUTES: ${LIVE_MIC_MAX_MINUTES:-}
+    ANNOUNCEMENT_BACKEND: ${ANNOUNCEMENT_BACKEND:-simulated}
+    LIQUIDSOAP_CONTROL_URL: ${LIQUIDSOAP_CONTROL_URL:-}
+    LIQUIDSOAP_CONTROL_TOKEN: ${LIQUIDSOAP_CONTROL_TOKEN:-}
+    LIQUIDSOAP_EMERGENCY_TOKEN: ${LIQUIDSOAP_EMERGENCY_TOKEN:-}
+    TTS_ENGINE: ${TTS_ENGINE:-demo}
+    WEBSITE_REQUESTS_TOKEN: ${WEBSITE_REQUESTS_TOKEN:-}
+    WEBSITE_READ_TOKEN: ${WEBSITE_READ_TOKEN:-}
+    WEBSITE_MAX_PENDING_REQUESTS: ${WEBSITE_MAX_PENDING_REQUESTS:-200}
+    REQUEST_CONTACT_RETENTION_DAYS: ${REQUEST_CONTACT_RETENTION_DAYS:-30}
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app
+    build: .
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"   # put an HTTPS reverse proxy in front
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Optional reverse proxy that refuses TRACE/TRACK (docs/DEPLOY.md "Reverse proxy hardening"): docker compose --profile proxy up -d
+  # Plain HTTP on 127.0.0.1:8080; put TLS in front of it or add certificates to deploy/nginx/control-room.conf. UNVERIFIED in Docker (nginx 1.24 from apt was tested with scripts/proxy-test.mjs, this image nginx:1.27-alpine was NOT run; see docs/DEPLOY.md).
+  proxy:
+    profiles: ["proxy"]
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${PROXY_BIND:-127.0.0.1}:${PROXY_PORT:-8080}:8080"
+    volumes:
+      - ./deploy/nginx/control-room.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/block-methods.conf:/etc/nginx/block-methods.conf:ro
+
+  worker:
+    <<: *app
+    pull_policy: never           # same image as app, built there
+    command: ["node_modules/.bin/tsx", "scripts/worker.ts"]
+    healthcheck:                 # the worker has no HTTP port: ask the app whether a heartbeat is fresh
+      test: ["CMD", "node", "-e", "fetch('http://app:3000/api/health?require=worker').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cr
+      POSTGRES_DB: cr
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cr -d cr"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
+  data:
+  audio:
+    name: cr_audio               # fixed name so the AzuraCast compose project can mount it

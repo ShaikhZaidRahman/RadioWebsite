@@ -1,0 +1,14 @@
+# NOT VERIFIED: never run under a real systemd. Enable with: systemctl enable --now cr-db-check.timer
+[Unit]
+Description=College radio: database reachable and newest backup fresh and intact (schedule)
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+RandomizedDelaySec=120
+Unit=cr-db-check.service
+
+[Install]
+WantedBy=timers.target
+
+# NOT VERIFIED

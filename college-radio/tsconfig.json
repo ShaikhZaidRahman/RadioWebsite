@@ -1,0 +1,55 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-e2e/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    ".next-load/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-load/dev/types/**/*.ts",
+    ".next-shots/types/**/*.ts",
+    ".next-shots/dev/types/**/*.ts",
+    ".next-redesign/types/**/*.ts",
+    ".next-redesign/dev/types/**/*.ts",
+    ".next-pxcheck/types/**/*.ts",
+    ".next-pxcheck/dev/types/**/*.ts",
+    ".next-facts-a/types/**/*.ts",
+    ".next-facts-a/dev/types/**/*.ts",
+    ".next-facts-b/types/**/*.ts",
+    ".next-facts-b/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

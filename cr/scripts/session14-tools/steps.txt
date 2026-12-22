@@ -1,0 +1,68 @@
+cr:typecheck|cr|npm run typecheck
+cr:parity|cr|npm run test:parity
+cr:smoke|cr|npm run test:smoke
+cr:backend|cr|npm run test:backend
+cr:worker|cr|npm run test:worker
+cr:crossproc|cr|npm run test:crossproc
+cr:admin|cr|npm run test:admin
+cr:website|cr|npm run test:website
+cr:health|cr|npm run test:health
+cr:security|cr|npm run test:security
+cr:random|cr|npm run test:random
+cr:library|cr|npm run test:library
+cr:emergency|cr|npm run test:emergency
+cr:fuzz|cr|npm run test:fuzz
+cr:routing|cr|npm run test:routing
+cr:routing:azuracast|cr|npm run test:routing:azuracast
+cr:control-port|cr|npm run test:control-port
+cr:e2e|cr|npm run test:e2e
+cr:csp|cr|npm run test:csp
+cr:emergency:browser|cr|npm run test:emergency:browser
+cr:library:browser|cr|npm run test:library:browser
+cr:pages:browser|cr|npm run test:pages:browser
+cr:redesign:browser:1|cr|env REDESIGN_PART=1 npm run test:redesign:browser
+cr:redesign:browser:2|cr|env REDESIGN_PART=2 npm run test:redesign:browser
+cr:redesign:browser:3|cr|env REDESIGN_PART=3 npm run test:redesign:browser
+cr:redesign:browser:4|cr|env REDESIGN_PART=4 npm run test:redesign:browser
+web:build|college-radio|npm run build
+cr:proxy|cr|npm run test:proxy
+cr:smoke:pg|cr|npm run test:smoke:pg
+cr:backend:pg|cr|npm run test:backend:pg
+cr:worker:pg|cr|npm run test:worker:pg
+cr:crossproc:pg|cr|npm run test:crossproc:pg
+cr:admin:pg|cr|npm run test:admin:pg
+cr:website:pg|cr|npm run test:website:pg
+cr:health:pg|cr|npm run test:health:pg
+cr:security:pg|cr|npm run test:security:pg
+cr:random:pg|cr|npm run test:random:pg
+cr:library:pg|cr|npm run test:library:pg
+cr:emergency:pg|cr|npm run test:emergency:pg
+cr:fuzz:pg|cr|npm run test:fuzz:pg
+cr:e2e:pg|cr|npm run test:e2e:pg
+cr:ops-monitor|cr|npm run test:ops-monitor
+cr:ops-watchdog|cr|npm run test:ops-watchdog
+cr:ops-venue-backup|cr|npm run test:ops-venue-backup
+cr:ops-monitoring|cr|npm run test:ops-monitoring
+cr:ops-scheduled-backup|cr|npm run test:ops-scheduled-backup
+cr:backup|cr|npm run test:backup
+cr:backup:pg|cr|npm run test:backup:pg
+cr:dbcheck|cr|npm run test:dbcheck
+cr:dbcheck:pg|cr|npm run test:dbcheck:pg
+cr:piper|cr|npm run test:piper
+cr:piper:pg|cr|npm run test:piper:pg
+cr:random-mutations|cr|scripts/session15-tools/run-random-mutations.sh
+cr:csp:pg|cr|su postgres -c "psql -qc 'DROP DATABASE IF EXISTS crcsp'" ; su postgres -c "psql -qc 'CREATE DATABASE crcsp'"; npm run test:csp:pg
+web:npm-test|college-radio|npm test
+web:lint|college-radio|npm run lint
+web:test:schedule|college-radio|npm run test:schedule
+web:test:config|college-radio|npm run test:config
+web:test:http|college-radio|npm run test:http
+web:test:hostile|college-radio|npm run test:hostile
+web:test:hostile:canary|college-radio|npm run test:hostile:canary
+web:test:site|college-radio|npm run test:site
+web:redesign|college-radio|npm run test:redesign
+web:control-room:sqlite|college-radio|npm run test:control-room
+web:control-room:pg|college-radio|su postgres -c "psql -qc 'DROP DATABASE IF EXISTS crsite'" ; su postgres -c "psql -qc 'CREATE DATABASE crsite'"; CR_DATABASE_URL=postgres://cr:crtest@127.0.0.1:5432/crsite npm run test:control-room
+web:audit|college-radio|npm audit
+cr:audit|cr|npm audit
+cr:tls|cr|npm run test:tls

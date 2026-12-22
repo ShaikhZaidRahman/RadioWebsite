@@ -1,0 +1,21 @@
+# NOT VERIFIED: written for review, never run under a real systemd on a real server (only 'systemd-analyze calendar' on the timer is checked by the tests).
+# Placeholders (CHANGE BEFORE USE): the paths /opt/cr, /srv/cr-backups, /mnt/offsite and any *.example.invalid address, and the user 'cr'.
+[Unit]
+Description=College radio: database reachable and newest backup fresh and intact
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=cr
+Group=cr
+WorkingDirectory=/opt/cr
+# Holds CR_MONITOR_WEBHOOK=... (alert address) and, for the backup, DATABASE_URL / DATA_DIR if they are not in /opt/cr/.env. Mode 600, owner cr.
+EnvironmentFile=-/etc/cr/ops.env
+ExecStart=/usr/bin/node /opt/cr/scripts/ops/db-backup-check.mjs --backup-dir /srv/cr-backups --max-age-hours 26
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStartSec=5min
+# Exit 1 (breached) and exit 3 (could not measure) show up as a failed unit: 'systemctl --failed' and 'journalctl -u cr-db-check'.
+
+# NOT VERIFIED

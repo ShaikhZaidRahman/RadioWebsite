@@ -1,0 +1,41 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+/* iLEAD Radio design system: studio-black canvas, 1px structural rules, no glass or gradients. Fonts are self-hosted (see layout.tsx). */
+@layer base {
+  html { background: #121212; }
+  body { background: #121212; color: #FFF8F8; font-family: "Commissioner Variable", system-ui, sans-serif; }
+  ::selection { background: #6A1B1B; color: #FFF8F8; }
+  :focus-visible { outline: 2px solid #FFF8F8; outline-offset: 3px; border-radius: 4px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  /* a long unbroken word (a pasted link, a very long title) wraps instead of pushing the page sideways */
+  h1, h2, h3, h4, p, li, dd, a, label, figcaption { overflow-wrap: anywhere; }
+}
+/* ON AIR waveform bars: pulse gently while on air (design: "live ON AIR waveform bars pulse gently") */
+@keyframes wave { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+.wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.wave span { display: block; width: 2px; height: 100%; background: currentColor; transform-origin: bottom; animation: wave .9s ease-in-out infinite; }
+.wave span:nth-child(2) { animation-delay: .15s; } .wave span:nth-child(3) { animation-delay: .3s; } .wave span:nth-child(4) { animation-delay: .45s; }
+@keyframes surface-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.surface-in { animation: surface-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) { .wave span { animation: none; transform: scaleY(.7); } .surface-in { animation: none; } * { transition-duration: 0ms !important; } }
+/* range inputs in the system's crimson */
+input[type="range"] { accent-color: #6A1B1B; }
+
+/* Motion: transform and opacity only, off when the visitor asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button, a { transition: transform .15s ease, opacity .15s ease; }
+  button:active:not(:disabled) { transform: scale(.97); }
+}
+/* Scroll reveal: classes are added by components/Reveal.tsx (one IntersectionObserver, plays once). Without JS nothing is hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .reveal-pending { opacity: 0; transform: translateY(16px); }
+  .reveal-pending.reveal-in { opacity: 1; transform: none; transition: opacity .4s ease-out, transform .4s ease-out; }
+}
+
+/* First-load brand loader (C5): pure CSS, so it needs no script and cannot get stuck: it fades out by itself after ~0.7 s.
+   It sits above the page (fixed, no layout shift), never intercepts clicks, and is not rendered at all under reduced motion. */
+@keyframes boot-out { 0%, 55% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+.boot-loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #121212; pointer-events: none; animation: boot-out 700ms ease-out both; }
+.boot-loader .wave { display: flex; height: 2rem; gap: 4px; color: #FFB3AE; }
+.boot-loader .wave span { width: 4px; }
+@media (prefers-reduced-motion: reduce) { .boot-loader { display: none; } }

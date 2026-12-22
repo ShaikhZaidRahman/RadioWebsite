@@ -1,0 +1,15 @@
+# /etc/cron.d/cr-ops : the same jobs as deploy/systemd, for a host without systemd timers. Use ONE of the two, not both.
+# NOT VERIFIED: never run under a real cron. Placeholders to CHANGE: /opt/cr, /srv/cr-backups, /mnt/offsite, *.example.invalid, the user 'cr', eth0.
+# /etc/cr/ops.env (mode 600, owner cr) holds CR_MONITOR_WEBHOOK=... and anything else secret; it is read with 'set -a; . file'.
+# A failing run prints to the log below and sends the webhook; output goes to /var/log/cr-ops.log (create it, owner cr; rotate it).
+SHELL=/bin/sh
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=""
+30 2 * * *   cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/scheduled-backup.mjs --out /srv/cr-backups --keep 14 --copy-to /mnt/offsite/cr-backups --dest-keep 30 >> /var/log/cr-ops.log 2>&1
+0 8 * * *    cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/db-backup-check.mjs --backup-dir /srv/cr-backups --max-age-hours 26 >> /var/log/cr-ops.log 2>&1
+*/5 * * * *  cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/host-check.mjs --disk-path /opt/cr --disk-path /srv/cr-backups --net-iface eth0 --listen 3000 >> /var/log/cr-ops.log 2>&1
+*/5 * * * *  cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/site-check.mjs --url site=https://radio.example.invalid/ --url control-room=https://cr.example.invalid/api/health >> /var/log/cr-ops.log 2>&1
+*/5 * * * *  cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/stream-monitor.mjs https://radio.example.invalid/listen/college_radio/radio.mp3 --seconds 15 >> /var/log/cr-ops.log 2>&1
+0 7 * * *    cr  set -a; . /etc/cr/ops.env; set +a; cd /opt/cr && /usr/bin/node scripts/ops/cdn-spend.mjs --file /srv/cr-exports/cdn-usage.csv --budget 50 >> /var/log/cr-ops.log 2>&1
+
+# NOT VERIFIED

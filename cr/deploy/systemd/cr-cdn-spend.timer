@@ -1,0 +1,14 @@
+# NOT VERIFIED: never run under a real systemd. Enable with: systemctl enable --now cr-cdn-spend.timer
+[Unit]
+Description=College radio: CDN spend against the monthly budget (schedule)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+RandomizedDelaySec=300
+Unit=cr-cdn-spend.service
+
+[Install]
+WantedBy=timers.target
+
+# NOT VERIFIED

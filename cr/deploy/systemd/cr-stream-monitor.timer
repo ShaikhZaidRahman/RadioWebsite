@@ -1,0 +1,14 @@
+# NOT VERIFIED: never run under a real systemd. Enable with: systemctl enable --now cr-stream-monitor.timer
+[Unit]
+Description=College radio: stream is up and not silent (schedule)
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+RandomizedDelaySec=30
+Unit=cr-stream-monitor.service
+
+[Install]
+WantedBy=timers.target
+
+# NOT VERIFIED

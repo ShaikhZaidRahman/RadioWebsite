@@ -1,0 +1,33 @@
+# Overlay: gives app and worker a private network that only they and AzuraCast's `web` container share, for the Liquidsoap control port.
+# UNVERIFIED: written without Docker. Verify with docs/FIRST_DEPLOY_RUNBOOK.md (stage 4).
+#
+# 1. Once, on the Docker host:   docker network create --internal cr_control
+#    (--internal: no published ports and no outside route through this network)
+# 2. AzuraCast side, in AzuraCast's docker-compose.override.yml (keep its existing `default` network listed, or web loses it):
+#      services:
+#        web:
+#          networks:
+#            default: {}
+#            cr_control:
+#              aliases: [azuracast-control]
+#          volumes:
+#            - cr_audio:/var/azuracast/cr_audio:ro
+#      networks:
+#        cr_control: { external: true, name: cr_control }
+#      volumes:
+#        cr_audio: { external: true, name: cr_audio }
+#    Check the merge first with `docker compose config` in the AzuraCast folder, and do NOT add a `ports:` line for the control port.
+# 3. This side:   docker compose -f docker-compose.yml -f docker-compose.azuracast.yml up -d
+#    and in .env:  LIQUIDSOAP_CONTROL_URL=http://azuracast-control:8099
+#
+# Limit: AzuraCast makes Liquidsoap listen on 0.0.0.0 inside its container (a script cannot change it, see docs/LIQUIDSOAP.md), so what
+# keeps others out is that no host port is published for it and that only these containers sit on cr_control. The token is still required.
+services:
+  app:
+    networks: [default, cr_control]
+  worker:
+    networks: [default, cr_control]
+networks:
+  cr_control:
+    external: true
+    name: cr_control

@@ -1,0 +1,55 @@
+{
+  "name": "college-radio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "test": "node --experimental-strip-types scripts/smoke.mjs && node --experimental-strip-types scripts/logic.test.mjs && node scripts/check-links.mjs",
+    "test:validation": "node --experimental-strip-types scripts/request-validation.test.mjs",
+    "test:config": "node --experimental-strip-types scripts/config.test.mjs",
+    "test:schedule": "node --experimental-strip-types scripts/schedule.test.mjs",
+    "test:http": "node scripts/http.test.mjs",
+    "test:hostile": "node scripts/hostile.test.mjs",
+    "test:hostile:canary": "node scripts/hostile.test.mjs --canary",
+    "test:control-room": "node scripts/control-room.e2e.mjs",
+    "test:site": "node scripts/site.e2e.mjs",
+    "test:college": "node scripts/college-footer.e2e.mjs",
+    "test:redesign": "node scripts/redesign.e2e.mjs",
+    "test:loadtest": "node scripts/loadtest.test.mjs",
+    "test:cache": "node scripts/cache-audit.test.mjs",
+    "test:ratelimit": "node --experimental-strip-types scripts/rate-limit.test.mjs",
+    "loadtest": "node scripts/loadtest.mjs",
+    "loadtest:local": "node scripts/loadtest-local.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/commissioner": "^5.3.1",
+    "@fontsource-variable/hubot-sans": "^5.3.1",
+    "@fontsource-variable/reddit-mono": "^5.3.1",
+    "hls.js": "^1.7.5",
+    "lucide-react": "^0.468.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
+  }
+}
