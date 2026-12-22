@@ -5,6 +5,7 @@
 function stationOrigin(base = process.env.AZURACAST_BASE_URL): string {
   try { const u = new URL((base || "").trim()); return /^https?:$/.test(u.protocol) ? ` ${u.origin}` : ""; } catch { return ""; }
 }
+function streamOrigin(): string { return stationOrigin(process.env.AZURACAST_STREAM_ORIGIN); }
 export function buildCsp(nonce: string, dev = process.env.NODE_ENV !== "production"): string {
   return [
     "default-src 'self'",
@@ -12,7 +13,7 @@ export function buildCsp(nonce: string, dev = process.env.NODE_ENV !== "producti
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${stationOrigin()}`,
     "font-src 'self'",
-    `media-src 'self' blob:${stationOrigin()}`,
+    `media-src 'self' blob:${stationOrigin()}${streamOrigin()}`,
     "connect-src 'self'",
     "worker-src 'self' blob:",
     "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'",
