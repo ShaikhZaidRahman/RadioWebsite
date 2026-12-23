@@ -1,9 +1,12 @@
+import { Showcase } from "@/components/Showcase";
+import { CtaBand } from "@/components/CtaBand";
+import { PageHero } from "@/components/PageHero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { config } from "@/lib/config";
 import { SocialLink } from "@/components/SocialLink";
-import { Kicker, PageTitle, btnSecondary, card, cx } from "@/components/ui";
+import { Kicker, btnSecondary, card, cx } from "@/components/ui";
 export const metadata: Metadata = { title: "About" };
 const P = ({ k, t, className, children }: { k: string; t: string; className?: string; children: React.ReactNode }) => (
   <section className={cx(card, "p-gutter-xl", className)}><Kicker tone="soft" className="mb-gutter-sm">{k}</Kicker><h2 className="font-headline text-headline-md">{t}</h2><div className="mt-gutter-sm font-body text-body-md">{children}</div></section>);
@@ -36,17 +39,19 @@ function College() {
   );
 }
 export default function Page() { return (
-  <div><PageTitle kicker={config.collegeName}>About {config.name}</PageTitle>
+  <><PageHero tone="maroon" toy="about" title={`About ${config.name}`} lead={config.collegeName} /><section className="sheet tone-page">
     <div className="grid gap-gutter-lg md:grid-cols-3">
       <P k="The station" t="Who we are" className="text-on-surface-muted [&_h2]:text-on-surface">{config.aboutWho}</P>
       <P k="Looking ahead" t="Vision" className="border-secondary !bg-secondary">{config.about.vision}</P>
       <P k="Every day" t="Mission" className="text-on-surface-muted [&_h2]:text-on-surface">{config.about.mission}</P>
-      <P k="Join in" t="Get involved" className="border-primary !bg-primary md:col-span-2">{config.about.involved}
+      <P k="Join in" t="Get involved" className="border-primary !bg-primary [&>p]:!text-white md:col-span-2">{config.about.involved}
         <div className="mt-gutter-lg flex flex-wrap gap-gutter-md"><Link href="/request" className="inline-flex min-h-11 items-center rounded-full bg-on-surface px-gutter-xl font-label text-label-lg text-surface hover:opacity-90">Request a song</Link><Link href="/rjs" className={btnSecondary}>Meet the RJs</Link></div></P>
       <P k="Find us" t="Contact">
         <p className="flex gap-gutter-md border-t border-outline-variant pt-gutter-md text-on-surface-muted"><MapPin className="h-5 w-5 shrink-0 text-primary-soft" aria-hidden />{config.address}</p>
         <p className="mt-gutter-md flex gap-gutter-md"><Mail className="h-5 w-5 shrink-0 text-primary-soft" aria-hidden /><a href={`mailto:${config.contactEmail}`} className="break-all text-secondary-soft hover:underline">{config.contactEmail}</a></p>
+        {(config.social.instagram || config.social.youtube) && <div className="mt-gutter-lg flex flex-wrap gap-gutter-sm">{config.social.instagram && <SocialLink label="Instagram" href={config.social.instagram} compact />}{config.social.youtube && <SocialLink label="YouTube" href={config.social.youtube} compact />}</div>}
       </P>
       <College />
     </div>
-  </div>); }
+  </section><Showcase only={["shows", "rjs", "episodes"]} /><CtaBand title="Come and be heard" text="Start with a song request." links={[["/request", "Send a request"], ["/schedule", "View the schedule"]]} />
+    </>); }

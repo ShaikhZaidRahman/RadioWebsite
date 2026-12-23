@@ -14,8 +14,8 @@ export function MiniPlayer() {
   const sub = !live ? "Podcast" : status === "reconnecting" ? "Reconnecting…" : status === "loading" ? "Connecting…" : status === "error" ? "Stream unavailable. Press play to retry." : np?.current.artist ?? "Live stream";
   return (
     <>
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-outline-variant bg-surface-container-low" role="region" aria-label="Mini player">
-      <div className="mx-auto flex min-h-[64px] max-w-screen-2xl items-center gap-gutter-md px-page-margin py-gutter-sm">
+    <div className="surface-in tone-ink fixed inset-x-gutter-sm bottom-gutter-md z-50 mx-auto max-w-[820px] rounded-full border border-outline-variant shadow-2xl shadow-black/50" role="region" aria-label="Mini player">
+      <div className="flex min-h-[64px] items-center gap-gutter-md py-gutter-sm pl-gutter-xl pr-gutter-md">
         {!live ? <Badge tone="navy">Podcast</Badge> : status === "loading" || status === "reconnecting" ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-secondary-soft" aria-hidden /> : status === "error" ? <AlertCircle className="h-5 w-5 shrink-0 text-primary-soft" aria-hidden /> : np?.online ? <Badge tone="live"><Wave />LIVE</Badge> : <Badge tone="muted">{np ? "OFF AIR" : "LIVE STREAM"}</Badge>}
         <div className="min-w-0 flex-1 md:flex md:items-baseline md:gap-gutter-md"><p className="truncate font-title text-title-md">{title}</p><p className="truncate font-body text-body-sm text-on-surface-muted">{sub}</p></div>
         <Link href={live ? "/listen" : `/podcasts/${source.kind === "episode" ? source.id : ""}`} className="hidden font-mono text-label-sm uppercase text-primary-soft hover:text-on-surface sm:inline">Open player</Link>
@@ -23,7 +23,7 @@ export function MiniPlayer() {
       </div>
     </div>
     {/* in-flow spacer: keeps the footer clear of the fixed bar; only exists while the bar is shown */}
-    <div aria-hidden className="h-20 shrink-0" data-testid="miniplayer-spacer" />
+    <div aria-hidden className="tone-ink h-24 shrink-0" data-testid="miniplayer-spacer" />
     </>
   );
 }

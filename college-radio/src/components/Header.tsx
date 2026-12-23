@@ -6,6 +6,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { config } from "@/lib/config";
 import { nav } from "@/lib/nav";
 import { usePlayer } from "./PlayerProvider";
+import { ThemeToggle } from "./ThemeToggle";
 import { Badge, Kicker, OnAirBadge, cx } from "./ui";
 export function Header() {
   const path = usePathname(); const [open, setOpen] = useState(false); const { np } = usePlayer();
@@ -20,20 +21,25 @@ export function Header() {
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, [open]);
   return (
-    <header ref={bar} className={cx("sticky top-0 z-40 border-b bg-surface", scrolled ? "border-outline shadow-lg shadow-black/40" : "border-outline-variant")} data-scrolled={scrolled}>
-      <div className="mx-auto flex h-[68px] max-w-screen-2xl items-center justify-between gap-gutter-lg px-page-margin md:h-[72px]">
-        <Link href="/" className="flex items-center" aria-label={`${config.name} home`}>
-          {/* the logo file carries the iLEAD Radio name; a station renamed in the settings shows its name as text instead */}
-          {config.name === "iLEAD Radio" ? /* eslint-disable-next-line @next/next/no-img-element */ <img src="/brand/ilead-radio-logo.png" alt={config.name} className="h-16 w-auto" /> : <span className="font-display text-title-lg uppercase">{config.name}</span>}
+    <header ref={bar} className="sticky top-0 z-40 px-gutter-sm pt-gutter-sm md:px-gutter-lg md:pt-gutter-md" data-scrolled={scrolled}>
+      <div className={cx("tone-ink mx-auto flex h-[64px] max-w-[1240px] items-center justify-between gap-gutter-md rounded-full border py-1 pl-gutter-lg pr-gutter-sm transition-shadow md:h-[68px]", scrolled ? "border-outline shadow-2xl shadow-black/40" : "border-outline-variant shadow-lg shadow-black/20")}>
+        <Link href="/" className="flex shrink-0 items-center gap-gutter-md" aria-label={`${config.name} home`}>
+          {/* the station's own logo is always shown; a station renamed in the settings also gets its name as text */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/ilead-onair-nav.png" alt={config.name} width={285} height={160} data-testid="header-logo" className="h-10 w-auto sm:h-12" />
+          {config.name !== "iLEAD Radio" && <span className="display hidden text-title-lg sm:block">{config.name}</span>}
         </Link>
-        <nav aria-label="Main" className="hidden h-full gap-gutter-lg md:flex lg:gap-gutter-xl">{nav.map(([h, l]) => <Link key={h} href={h} aria-current={current(h) ? "page" : undefined} className={cx("flex items-center border-b-2 font-label text-label-lg", current(h) ? "border-primary text-on-surface" : "border-transparent text-on-surface-muted hover:text-on-surface")}>{l}</Link>)}</nav>
-        <div className="hidden md:block">{np?.online ? <OnAirBadge /> : <Badge tone="muted">{np ? "OFF AIR" : "STATUS UNKNOWN"}</Badge>}</div>
-        <button type="button" className={cx("grid h-11 w-11 place-items-center rounded-full border border-outline-variant md:hidden", open ? "bg-primary" : "bg-surface-container")} aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}</button>
+        <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex lg:gap-gutter-xs">{nav.map(([h, l]) => <Link key={h} href={h} aria-current={current(h) ? "page" : undefined} className={cx("flex min-h-11 items-center rounded-full px-2 font-label text-[13px] font-semibold lg:px-gutter-lg lg:text-label-lg", current(h) ? "bg-primary text-on-primary" : "text-on-surface-muted hover:bg-on-surface/10 hover:text-on-surface")}>{l}</Link>)}</nav>
+        <div className="flex shrink-0 items-center gap-gutter-sm">
+          <div className="hidden lg:block">{np?.online ? <OnAirBadge /> : <Badge tone="muted">{np ? "OFF AIR" : "STATUS UNKNOWN"}</Badge>}</div>
+          <ThemeToggle />
+          <button type="button" className={cx("grid h-11 w-11 place-items-center rounded-full border border-on-surface/30 md:hidden", open && "bg-primary")} aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}</button>
+        </div>
       </div>
       {open && (
-        <div className="surface-in fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto bg-surface-container-low px-page-margin pb-28 pt-gutter-xl md:hidden" style={{ top }}>
-          <Kicker className="mb-gutter-md">Navigation</Kicker>
-          <nav aria-label="Mobile" className="flex flex-col gap-gutter-sm">{nav.map(([h, l]) => <Link key={h} href={h} aria-current={current(h) ? "page" : undefined} onClick={() => setOpen(false)} className={cx("flex items-center justify-between rounded-sm border px-gutter-lg py-gutter-md font-display text-headline-md uppercase", current(h) ? "border-primary bg-primary" : "border-outline-variant bg-surface-container")}>{l}{current(h) ? <span aria-hidden className="font-mono text-label-sm">Current</span> : <ArrowRight className="h-5 w-5 text-on-surface-muted" aria-hidden />}</Link>)}</nav>
+        <div className="surface-in tone-ink fixed inset-x-0 bottom-0 flex flex-col overflow-y-auto rounded-t-lg px-page-margin pb-28 pt-gutter-xl md:hidden" style={{ top: top + 8 }}>
+          <Kicker tone="soft" className="mb-gutter-md">Navigation</Kicker>
+          <nav aria-label="Mobile" className="flex flex-col">{nav.map(([h, l]) => <Link key={h} href={h} aria-current={current(h) ? "page" : undefined} onClick={() => setOpen(false)} className={cx("display flex min-h-14 shrink-0 items-center justify-between border-t border-outline-variant px-gutter-sm py-gutter-sm text-[1.7rem]", current(h) && "rounded-full !border-transparent bg-primary px-gutter-lg")}>{l}{current(h) ? <span aria-hidden className="font-mono text-label-sm uppercase">Current</span> : <ArrowRight className="h-5 w-5 -rotate-45 text-on-surface-muted" aria-hidden />}</Link>)}</nav>
           <div className="mt-auto border-t border-outline-variant pt-gutter-lg"><Kicker tone="soft">{config.collegeName}</Kicker><p className="mt-gutter-xs font-body text-body-sm text-on-surface-muted">{config.address}</p></div>
         </div>)}
     </header>

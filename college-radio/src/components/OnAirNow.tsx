@@ -31,26 +31,26 @@ export function OnAirNow({ programmes, sourceNote, source }: { programmes: Progr
   const today = now ? Math.floor(stationMinutes(now, config.timezone) / 1440) : -1;
   const onAir = np?.online === true; // badge only when the station confirms it is online
   return (
-    <section aria-label="On air and up next" className="grid gap-gutter-lg lg:grid-cols-[2fr_1fr]">
-      <div className={cx(card, "flex flex-col overflow-hidden")}>
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm bg-secondary px-gutter-lg py-gutter-sm font-mono text-label-sm uppercase"><span>{config.collegeName}</span>{current && <span className="text-secondary-soft"><Slot start={current.start} end={current.end} /></span>}</div>
-        <div className="flex flex-1 flex-col p-gutter-xl">
-          <div className="mb-gutter-lg flex items-center justify-between gap-gutter-md">{onAir ? <OnAirBadge /> : <Badge tone="muted">{np ? "OFF AIR" : "STATUS UNKNOWN"}</Badge>}<span className="font-mono text-label-sm uppercase text-on-surface-muted">{now ? (current ? "Scheduled now" : "Music rotation") : "Live stream"}</span></div>
+    <section aria-label="On air and up next" className="sheet tone-crimson grid gap-gutter-xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
+      <div className={cx(card, "flex flex-col overflow-hidden rounded-lg")}>
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant px-gutter-xl py-gutter-md font-mono text-label-sm uppercase"><span>{config.collegeName}</span>{current && <span className="text-secondary-soft"><Slot start={current.start} end={current.end} /></span>}</div>
+        <div className="flex flex-1 flex-col p-gutter-xl md:p-8">
+          <div className="mb-gutter-xl flex items-center justify-between gap-gutter-md">{onAir ? <OnAirBadge /> : <Badge tone="muted">{np ? "OFF AIR" : "STATUS UNKNOWN"}</Badge>}<span className="font-mono text-label-sm uppercase text-on-surface-muted">{now ? (current ? "Scheduled now" : "Music rotation") : "Live stream"}</span></div>
           {current ? <>
-            {current.art ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={current.art} alt={`${current.name} picture`} width={96} height={96} className="mb-gutter-md h-24 w-24 rounded-sm object-cover" data-testid="onair-picture" /> : <div className="mb-gutter-md h-24 w-24 overflow-hidden rounded-sm" data-testid="onair-placeholder"><Placeholder label={current.name} index={hueIndex(current.hue)} className="h-full w-full" /></div>}
-            <h2 className="[overflow-wrap:anywhere] font-display text-display-lg-mobile uppercase md:text-display-lg"><Maybe p={current} className="hover:text-primary-soft">{current.name}</Maybe></h2>
-            {current.rj && <p className="mt-gutter-xs font-title text-title-lg text-primary-soft">with {current.rj}</p>}
-            {current.description && <p className="mt-gutter-sm max-w-md font-body text-body-md text-on-surface-muted">{current.description}</p>}
+            {current.art ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={current.art} alt={`${current.name} picture`} width={96} height={96} className="mb-gutter-lg h-24 w-24 rounded-md object-cover" data-testid="onair-picture" /> : <div className="mb-gutter-lg h-24 w-24 overflow-hidden rounded-md" data-testid="onair-placeholder"><Placeholder label={current.name} index={hueIndex(current.hue)} className="h-full w-full" /></div>}
+            <h2 className="sheet-title"><Maybe p={current} className="hover:text-primary-soft">{current.name}</Maybe></h2>
+            {current.rj && <p className="mt-gutter-md font-title text-title-lg text-primary-soft">with {current.rj}</p>}
+            {current.description && <p className="mt-gutter-sm max-w-md font-body text-base text-on-surface-muted">{current.description}</p>}
           </> : <>
-            <h2 className="font-display text-display-lg-mobile uppercase md:text-display-lg">{now ? "No show scheduled" : "Live radio"}</h2>
-            <p className="mt-gutter-sm max-w-md font-body text-body-md text-on-surface-muted">{config.heroText}</p>
+            <h2 className="sheet-title">{now ? "No show scheduled" : "Live radio"}</h2>
+            <p className="mt-gutter-lg max-w-md font-body text-base text-on-surface-muted">{config.heroText}</p>
           </>}
-          {np && <p className="mt-gutter-md font-body text-body-sm" aria-live="polite"><span className="font-mono text-label-sm uppercase text-on-surface-muted">{np.online ? "Now playing " : "Last played "}</span>{np.current.title} <span className="text-on-surface-muted">by {np.current.artist}</span></p>}
+          {np && <p className="mt-gutter-lg font-body text-body-md" aria-live="polite"><span className="font-mono text-label-sm uppercase text-on-surface-muted">{np.online ? "Now playing " : "Last played "}</span>{np.current.title} <span className="text-on-surface-muted">by {np.current.artist}</span></p>}
           {np?.live && np.online && np.rj && <p className="mt-gutter-xs font-body text-body-sm text-secondary-soft">Live DJ on the station: {np.rj}</p>}
           {!np && <p className="mt-gutter-md font-body text-body-sm text-on-surface-muted">Station status unknown, so no on-air confirmation.</p>}
           {np && !np.online && <p className="mt-gutter-xs font-body text-body-sm text-on-surface-muted">The station is off air right now.</p>}
           <div className="mt-auto pt-gutter-xl">
-            <div className="flex flex-wrap items-center justify-between gap-gutter-lg border-t border-outline-variant pt-gutter-lg">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-lg border-t border-outline-variant pt-gutter-xl">
               <div className="order-2 flex w-full sm:order-1 sm:w-auto sm:flex-1"><VolumeControl /></div>
               <div className="order-1 flex w-full items-center justify-between gap-gutter-md sm:order-2 sm:w-auto"><span aria-hidden className="font-label text-label-lg">Listen live</span><PlayButton /></div>
             </div>
@@ -58,11 +58,11 @@ export function OnAirNow({ programmes, sourceNote, source }: { programmes: Progr
           </div>
         </div>
       </div>
-      <div className={cx(card, "flex flex-col p-gutter-lg")}>
-        <h2 className="mb-gutter-md font-headline text-headline-md">Up next</h2>
-        {next.length ? <ul>{next.map(p => <li key={p.id} className="border-t border-outline-variant"><Maybe p={p} className="grid grid-cols-[76px_1fr] items-center gap-gutter-md py-gutter-md hover:text-primary-soft"><span className="font-mono text-mono-sm text-primary-soft"><Time value={p.start} />{p.day !== today && <span className="block text-on-surface-muted">{days[p.day].slice(0, 3)}</span>}</span><span className="min-w-0"><span className="block font-title text-title-md">{p.name}</span>{p.rj && <span className="block font-body text-body-sm text-on-surface-muted">with {p.rj}</span>}</span></Maybe></li>)}</ul>
-          : <p className="border-t border-outline-variant py-gutter-md font-body text-body-md text-on-surface-muted">{now ? "Nothing else scheduled." : "Loading the schedule…"}</p>}
-        <Link href="/schedule" className="mt-auto flex min-h-11 items-center justify-between border-t border-outline-variant pt-gutter-sm font-mono text-label-sm uppercase text-primary-soft hover:text-on-surface">Full weekly schedule<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+      <div className="flex min-w-0 flex-col">
+        <h2 className="sheet-title mb-gutter-xl">Up next</h2>
+        {next.length ? <ul>{next.map(p => <li key={p.id}><Maybe p={p} className="row grid grid-cols-[1fr_auto] items-center gap-gutter-lg py-gutter-xl"><span className="min-w-0"><span className="display block text-[clamp(1.4rem,2.6vw,2.2rem)] !leading-[1.05]">{p.name}</span>{p.rj && <span className="mt-gutter-xs block font-body text-body-md text-on-surface-muted">with {p.rj}</span>}</span><span className="rounded-full bg-on-surface/15 px-gutter-lg py-gutter-sm text-right font-mono text-mono-sm"><Time value={p.start} />{p.day !== today && <span className="block text-on-surface-muted">{days[p.day].slice(0, 3)}</span>}</span></Maybe></li>)}</ul>
+          : <p className="border-t border-outline-variant py-gutter-lg font-body text-body-md text-on-surface-muted">{now ? "Nothing else scheduled." : "Loading the schedule…"}</p>}
+        <Link href="/schedule" className="mt-auto flex min-h-14 items-center justify-between border-t border-outline-variant pt-gutter-md font-mono text-label-sm uppercase hover:text-primary-soft">Full weekly schedule<ArrowRight className="h-5 w-5 -rotate-45" aria-hidden /></Link>
         <p className="mt-gutter-sm font-body text-body-sm text-on-surface-muted">Times in {config.timezone}.{now && sourceNote ? <> <span data-testid="onair-source" data-source={source}>{sourceNote}</span></> : null}</p>
       </div>
     </section>

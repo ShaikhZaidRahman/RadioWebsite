@@ -6,7 +6,7 @@ export function SocialLink({ label, href, compact = false }: { label: string; hr
   const Icon = icons[label.toLowerCase()]; const x = /^(x|twitter)$/i.test(label);
   const only = compact && (!!Icon || x);
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={only ? label : undefined} className={cx("inline-flex min-h-11 items-center justify-center gap-gutter-sm border border-outline-variant bg-surface-container font-label text-label-lg text-on-surface hover:bg-surface-container-high", only ? "w-11 rounded-full" : "rounded-sm px-gutter-md")}>
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={only ? label : undefined} className={cx("inline-flex min-h-11 items-center justify-center gap-gutter-sm border border-on-surface/30 font-label text-label-lg text-on-surface hover:-translate-y-0.5 hover:bg-primary hover:text-on-primary", only ? "w-11 rounded-full" : "rounded-full px-gutter-lg")}>
       {Icon ? <Icon className="h-4 w-4" aria-hidden /> : x ? <span aria-hidden className="font-display text-title-md">𝕏</span> : null}{only ? null : label}
     </a>
   );

@@ -1,7 +1,6 @@
 "use client";
 import { Music } from "lucide-react";
 import { usePlayer } from "./PlayerProvider";
-import { sampleHistory } from "@/lib/data";
 import { config } from "@/lib/config";
 import { Artwork } from "./Artwork";
 import { LoadingState } from "./States";
@@ -9,10 +8,10 @@ import { card, cx } from "./ui";
 export function RecentlyPlayed() {
   const { np, npError } = usePlayer();
   const demo = !np && npError;
-  const items = np ? np.history : demo ? sampleHistory.map(s => ({ ...s, art: undefined as string | undefined, playedAt: undefined as number | undefined })) : null;
+  const items = np ? np.history : demo ? [] : null;
   return (
     <section aria-labelledby="rp" className={cx(card, "p-gutter-lg")}><h2 id="rp" className="mb-gutter-md font-headline text-headline-md">Recently played</h2>
-      {demo && <p role="note" className="mb-gutter-md rounded-sm bg-secondary p-gutter-md font-body text-body-sm">Demo content: the station isn&apos;t connected, so these tracks are samples, not real playback history.</p>}
+      {demo && <p role="note" className="mb-gutter-md rounded-sm bg-secondary p-gutter-md font-body text-body-sm">Recently played tracks are unavailable right now.</p>}
       {!items ? <LoadingState label="Loading track history" /> : items.length === 0 ? <p className="font-body text-body-md text-on-surface-muted">No tracks played yet.</p> : (
         <ol>{items.map((t, i) => (
           <li key={i} className="flex items-center gap-gutter-md border-t border-outline-variant py-gutter-md">

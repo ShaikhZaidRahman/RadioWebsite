@@ -1,3 +1,6 @@
 import Link from "next/link";
-import { StateCard, btnPrimary, btnSecondary } from "@/components/ui";
-export default function NotFound() { return <StateCard kicker="404 · Signal lost" title="Page not found" actions={<><Link href="/" className={btnPrimary}>Back to the homepage</Link><Link href="/schedule" className={btnSecondary}>View schedule</Link></>}>That page doesn&apos;t exist or has moved.</StateCard>; }
+import { PageHero } from "@/components/PageHero";
+import { btnPrimary, btnSecondary } from "@/components/ui";
+export default function NotFound() {
+  return <PageHero tone="ink" toy="lost" kicker="404 · Signal lost" title="Page not found" lead="That page doesn’t exist or has moved."><div className="flex flex-wrap gap-gutter-md"><Link href="/" className={btnPrimary}>Back to the homepage</Link><Link href="/schedule" className={btnSecondary}>View schedule</Link></div></PageHero>;
+}

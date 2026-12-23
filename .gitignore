@@ -16,3 +16,10 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 .vscode/
+
+node_modules/
+.next/
+.env*.local
+TEST_LOGINS.txt
+cr/data/
+*.db

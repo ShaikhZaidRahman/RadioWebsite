@@ -1,19 +1,13 @@
 import type { Config } from "tailwindcss";
-// Tokens from the iLEAD Radio design system ("Gig-Poster Studio"): colours, type scale, spacing, radii and motion.
+// iLEAD Radio design tokens: colours, type scale, spacing, radii and motion.
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: {
-        "studio-black": "#121212", "college-crimson": "#6A1B1B", "college-navy": "#0A2342", "warm-cream": "#FFF8F8",
-        primary: "#6A1B1B", "on-primary": "#FFF8F8", "primary-soft": "#FFB3AE",
-        secondary: "#0A2342", "on-secondary": "#FFF8F8", "secondary-soft": "#B2C7EF",
-        surface: "#121212", "surface-container-low": "#1C1B1B", "surface-container": "#242222", "surface-container-high": "#313030",
-        "on-surface": "#FFF8F8", "on-surface-muted": "#C8C6C5", outline: "#616161", "outline-variant": "#313030",
-        "live-signal": "#BA1A1A", "on-live-signal": "#FFF8F8",
-      },
-      borderRadius: { none: "0px", sm: "4px", DEFAULT: "8px", md: "12px", lg: "16px", full: "9999px" },
-      spacing: { "gutter-xs": "4px", "gutter-sm": "8px", "gutter-md": "12px", "gutter-lg": "16px", "gutter-xl": "24px", section: "32px", "page-margin": "clamp(1rem, 3vw, 3rem)" },
+      // Colours are CSS variables (see globals.css) so light/dark and each coloured section restyle the same components.
+      colors: Object.fromEntries(["primary", "on-primary", "primary-soft", "secondary", "on-secondary", "secondary-soft", "surface", "surface-container-low", "surface-container", "surface-container-high", "on-surface", "on-surface-muted", "outline", "outline-variant", "live-signal", "on-live-signal"].map(n => [n, `rgb(var(--c-${n}) / <alpha-value>)`])),
+      borderRadius: { none: "0px", sm: "10px", DEFAULT: "14px", md: "24px", lg: "32px", full: "9999px" },
+      spacing: { "gutter-xs": "4px", "gutter-sm": "8px", "gutter-md": "12px", "gutter-lg": "16px", "gutter-xl": "24px", section: "32px", "page-margin": "max(clamp(1rem, 5vw, 4rem), calc((100vw - 1280px) / 2))" },
       fontFamily: {
         display: ['"Hubot Sans Variable"', '"Hubot Sans"', "system-ui", "sans-serif"], headline: ['"Hubot Sans Variable"', '"Hubot Sans"', "system-ui", "sans-serif"],
         title: ['"Commissioner Variable"', "Commissioner", "system-ui", "sans-serif"], body: ['"Commissioner Variable"', "Commissioner", "system-ui", "sans-serif"], label: ['"Commissioner Variable"', "Commissioner", "system-ui", "sans-serif"],

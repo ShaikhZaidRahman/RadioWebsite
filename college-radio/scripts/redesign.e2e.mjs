@@ -104,7 +104,7 @@ async function newPage(browser, width, tag = "") {
   page.on("pageerror", (e) => problems.push(`${tag}${width}px pageerror: ${e.message}`));
   return page;
 }
-const go = async (page, base, p) => { const r = await page.goto(base + p, { waitUntil: "load" }); await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {}); await page.evaluate(() => document.fonts.ready); return r; };
+const go = async (page, base, p) => { const r = await page.goto(base + (p === "/" ? "/#main" : p), { waitUntil: "load" }); await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {}); await page.evaluate(() => document.fonts.ready); return r; };
 /** Sideways scroll of the page, controls that stick out of the window, and an image that failed to load. */
 const layout = (page) => page.evaluate(() => {
   const bad = [];
@@ -167,10 +167,12 @@ try {
     for (const [name, href] of NAV) {
       const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
       await link.click(); await page.waitForURL(main + href, { timeout: 8000 }).catch(() => {});
+      if (href === "/") await page.keyboard.press("Escape"); // Home opens with the pull-down intro on the first visit
       ok(new URL(page.url()).pathname === href && (await page.getByRole("navigation", { name: "Main" }).locator("a[aria-current=page]").innerText()) === name, `header: '${name}' goes to ${href} and is marked current`, page.url());
     }
     for (const [name, href] of NAV) {
       await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name, exact: true }).click(); await page.waitForURL(main + href, { timeout: 8000 }).catch(() => {});
+      if (href === "/") await page.keyboard.press("Escape");
       ok(new URL(page.url()).pathname === href, `footer: '${name}' goes to ${href}`, page.url());
     }
     await page.context().close();

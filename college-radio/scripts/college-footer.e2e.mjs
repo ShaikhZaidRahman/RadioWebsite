@@ -32,7 +32,7 @@ async function common(browser, name, base) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }); const page = await ctx.newPage(); const bad = [];
     page.on("pageerror", (e) => bad.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) bad.push(m.text()); });
     for (const p of ["/", "/about", "/listen", "/schedule"]) {
-      await page.goto(base + p, { waitUntil: "networkidle" });
+      await page.goto(base + (p === "/" ? "/#main" : p), { waitUntil: "networkidle" });
       ok(!(await overflowX(page)), `${name} ${w}px ${p}: no sideways scroll`);
       const f = page.getByTestId("site-footer"); ok(await f.count() === 1, `${name} ${w}px ${p}: one footer`);
     }
@@ -43,11 +43,11 @@ async function common(browser, name, base) {
     await ctx.close();
   }
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } }); const page = await ctx.newPage();
-  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.goto(base + "/#main", { waitUntil: "networkidle" });
   const hrefs = await page.evaluate(() => [...document.querySelectorAll("[data-testid=site-footer] a")].map((a) => ({ h: a.getAttribute("href"), t: a.getAttribute("target"), r: a.getAttribute("rel") })));
   for (const l of hrefs.filter((x) => x.h.startsWith("/"))) { const r = await fetch(base + l.h); ok(r.status === 200, `${name}: footer link ${l.h} answers 200`, r.status); }
   for (const l of hrefs.filter((x) => /^https?:/.test(x.h))) ok(l.h.startsWith("https://") && l.t === "_blank" && /noopener/.test(l.r ?? ""), `${name}: external footer link ${l.h} is https, opens in a new tab with noopener`, l);
-  ok(!hrefs.some((l) => /youtu/i.test(l.h)), `${name}: the footer has no YouTube link`, hrefs);
+  ok(hrefs.some((l) => l.h === (name === "A" ? "https://www.youtube.com/@removed-station-link" : "https://www.youtube.com/@iLEADOn-AirStudio/shorts")), `${name}: the footer links the station YouTube address`, hrefs);
   ok(hrefs.every((l) => !/^javascript:/i.test(l.h)), `${name}: no javascript: links in the footer`);
   ok(hrefs.filter((l) => l.h.startsWith("mailto:")).every((l) => /^mailto:[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(l.h)), `${name}: mailto links are well formed`);
   const links = page.locator("[data-testid=site-footer] a"); const count = await links.count(); let seen = 0;
@@ -73,15 +73,15 @@ try {
     ok(await sec.locator("a[href='https://ilead.net.in/']").count() === 1, "A: the official website link is shown");
     ok(!/AICTE|UGC/.test(t), "A: no AICTE/UGC approval is claimed (not confirmed on the official pages)");
     ok(!/film, science|short professional/.test(t), "A: the summary does not mention things the About page does not say");
-    ok(await page.locator("main a[href*='youtu']").count() === 0, "A: the About page has no YouTube link");
+    ok(await page.locator("main a[href='https://www.youtube.com/@removed-station-link']").count() === 1, "A: the About page links the station YouTube address");
     ok(/Details as published on the college/.test(t), "A: the source note is shown");
-    await page.goto(a + "/", { waitUntil: "networkidle" });
+    await page.goto(a + "/#main", { waitUntil: "networkidle" });
     ok(await page.locator("[data-testid=site-footer] a[href='https://ilead.net.in/']").count() === 1, "A: the footer links the college name to the official site");
     await ctx.close(); }
   { const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } }); const page = await ctx.newPage(); await page.goto(b + "/about", { waitUntil: "networkidle" });
     ok(await page.getByTestId("about-college").count() === 0, "B: with every college value set empty there is no 'About the college' section (no empty box, no placeholder)");
     ok(!/Institute of Leadership|Maulana Abul|9163122222|contact@ilead/.test(await page.locator("main").innerText()), "B: none of the college facts appear anywhere on the About page");
-    await page.goto(b + "/", { waitUntil: "networkidle" });
+    await page.goto(b + "/#main", { waitUntil: "networkidle" });
     ok(await page.locator("[data-testid=site-footer] a[href^='https://ilead.net.in']").count() === 0, "B: the footer has no link to the college site");
     ok(/The student-run radio of iLEAD College, Kolkata\./.test(await page.getByTestId("footer-tagline").innerText()), "B: the footer still names the college (plain text)");
     const addr = await page.getByTestId("footer-address").innerText();

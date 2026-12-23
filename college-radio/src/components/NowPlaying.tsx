@@ -8,8 +8,7 @@ import { Kicker } from "./ui";
 export function NowPlaying({ history = true }: { history?: boolean }) {
   const { np, npError } = usePlayer();
   if (npError && !np) return (<div className="space-y-gutter-md">
-    <ErrorState title="Station status unavailable" hint="The radio server can't be reached. Showing sample info; this is not a live broadcast." />
-    <div className="opacity-70"><Kicker tone="muted">Sample</Kicker><p className="font-display text-headline-md uppercase">Sample Track</p><p className="font-body text-body-md text-on-surface-muted">Sample Artist</p></div></div>);
+    <ErrorState title="Station status unavailable" hint="The radio server can't be reached. Please try again shortly." /></div>);
   if (!np) return <p role="status" className="font-body text-body-md text-on-surface-muted">Checking what&apos;s on air…</p>;
   return (
     <div className="space-y-gutter-lg" aria-live="polite">

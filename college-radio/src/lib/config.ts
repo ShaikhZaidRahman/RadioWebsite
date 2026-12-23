@@ -53,9 +53,9 @@ export function readCollege(env: Record<string, string | undefined>): CollegeFac
 }
 
 const DEFAULT_ABOUT = {
-  vision: "A campus where every student has a platform to be heard.",
-  mission: "Train students in broadcasting, share campus stories, and give listeners good music and honest conversation.",
-  involved: "Any student can audition as an RJ, producer or sound engineer. Write to us to book a slot.",
+  vision: "An iLEAD where nobody gets through exam week alone, and every student gets a turn at the mic.",
+  mission: "Share the fun of campus, talk openly about exam stress and help each other find a way through.",
+  involved: "Love talking, music or fixing cables? Audition as an RJ, producer or sound engineer. Write to us.",
 };
 
 /** One line of plain text: control characters and runs of whitespace become one space, then cut to `max`. Blank = use the default. */
@@ -108,9 +108,10 @@ export const config = {
     NEXT_PUBLIC_COLLEGE_INSTAGRAM_URL: process.env.NEXT_PUBLIC_COLLEGE_INSTAGRAM_URL, NEXT_PUBLIC_COLLEGE_FACEBOOK_URL: process.env.NEXT_PUBLIC_COLLEGE_FACEBOOK_URL,
     NEXT_PUBLIC_COLLEGE_LINKEDIN_URL: process.env.NEXT_PUBLIC_COLLEGE_LINKEDIN_URL,
   }),
-  // The station's own social links (the college's are in `college`). The station has no YouTube address (owner, 21 Dec 2026), so there is none here.
+  // The station's own social links (the college's are in `college`). The YouTube address is the one in the iLEAD Radio design (added at the owner's request).
   social: {
     instagram: process.env.NEXT_PUBLIC_STATION_INSTAGRAM_URL === undefined ? "https://www.instagram.com/ilead.onair/" : webUrl(process.env.NEXT_PUBLIC_STATION_INSTAGRAM_URL),
+    youtube: process.env.NEXT_PUBLIC_STATION_YOUTUBE_URL === undefined ? "https://www.youtube.com/@iLEADOn-AirStudio/shorts" : webUrl(process.env.NEXT_PUBLIC_STATION_YOUTUBE_URL),
   },
   collegeName: identity.collegeName,
   contactEmail: identity.contactEmail,

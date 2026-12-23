@@ -145,7 +145,7 @@ async function mockAzuraCastSchedule(port) {
 /** The schedule source label that the home page's ON AIR / Up next block shows (rendered in the browser, not in the server HTML). */
 async function homeSource(browser, port) {
   const page = await newPage(browser, port);
-  try { await go(page, `${local(port)}/`); const el = await page.waitForSelector('[data-testid="onair-source"]', { timeout: 15000 }); return { source: await el.getAttribute("data-source"), text: (await el.textContent()) ?? "" }; }
+  try { await go(page, `${local(port)}/#main`); const el = await page.waitForSelector('[data-testid="onair-source"]', { timeout: 15000 }); return { source: await el.getAttribute("data-source"), text: (await el.textContent()) ?? "" }; }
   catch (e) { return { source: null, text: String(e.message).slice(0, 200) }; } finally { await page.context().close(); }
 }
 const schedLabel = body => { const m = body.match(/data-testid="schedule-source"[^>]*data-source="([a-z-]+)"[^>]*>([^<]*)</); return m ? { source: m[1], text: m[2] } : { source: null, text: "" }; };
@@ -205,7 +205,7 @@ try {
     const page = await newPage(browser, P.siteNp);
     await go(page, `${local(P.siteNp)}/listen`);
     const txt = await page.locator("main").innerText();
-    ok(/Station status unavailable/.test(txt) && /not a live broadcast/.test(txt) && /Sample Track/.test(txt), "the UI says the station is unreachable and that the sample is not a live broadcast");
+    ok(/Station status unavailable/.test(txt) && !/Sample Track/.test(txt), "the UI says the station is unreachable and shows no made-up track");
     azNp.mode = "ok"; await sleep(2300); const back = await get(P.siteNp, "/api/now-playing");
     ok(back.status === 200 && back.headers.get("x-nowplaying-stale") === "0", "the route recovers when AzuraCast is back");
     await page.context().close();

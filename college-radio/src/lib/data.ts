@@ -6,12 +6,12 @@ export type Episode = { id: string; art?: string; host: string; duration?: numbe
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 export const rjs: RJ[] = [
-  { id: "aanya", name: "Aanya Sen", show: "Morning Static", showSlug: "morning-static", bio: "Third-year English major who plays indie and talks campus news before first lecture.", social: [{ label: "Instagram", href: "https://instagram.com" }] },
-  { id: "rohan", name: "Rohan Das", show: "Night Shift", showSlug: "night-shift", bio: "Mass communication student. Late-night conversations and lo-fi sets.", social: [{ label: "Instagram", href: "https://instagram.com" }] },
-  { id: "meera", name: "Meera Iyer", show: "The Syllabus", showSlug: "the-syllabus", bio: "Interviews faculty and alumni about what they wish they knew in first year.", social: [{ label: "LinkedIn", href: "https://linkedin.com" }] },
-  { id: "kabir", name: "Kabir Roy", show: "Full Time", showSlug: "full-time", bio: "Covers inter-college sports with live match talk and player interviews.", social: [{ label: "X", href: "https://x.com" }] },
+  { id: "aanya", photo: "/demo/rj-aanya.svg", name: "Aanya Sen", show: "Morning Static", showSlug: "morning-static", bio: "Survives 8 a.m. lectures on chai and indie music, and brings you the campus gossip worth hearing.", social: [] },
+  { id: "rohan", photo: "/demo/rj-rohan.svg", name: "Rohan Das", show: "Night Shift", showSlug: "night-shift", bio: "Stays up with everyone cramming for tomorrow’s paper. Lo-fi, pep talks and your requests.", social: [] },
+  { id: "meera", photo: "/demo/rj-meera.svg", name: "Meera Iyer", show: "The Syllabus", showSlug: "the-syllabus", bio: "Asks seniors and faculty how they got through exams, internships and that first-year panic.", social: [] },
+  { id: "kabir", photo: "/demo/rj-kabir.svg", name: "Kabir Roy", show: "Full Time", showSlug: "full-time", bio: "Lives for fest week and match day. Scores, banter and the players’ side of the story.", social: [] },
 ];
-const p = (id: string, name: string, rj: string, day: number, start: string, end: string, description: string, hue: number): Programme => ({ id, slug: slugify(name), name, rj, day, start, end, description, hue });
+const p = (id: string, name: string, rj: string, day: number, start: string, end: string, description: string, hue: number): Programme => ({ id, slug: slugify(name), name, rj, day, start, end, description, hue, art: `/demo/show-${slugify(name)}.svg` });
 export const programmes: Programme[] = [
   ...[0,1,2,3,4].map(d => p(`ms${d}`, "Morning Static", "Aanya Sen", d, "08:00", "09:00", "Indie tracks and the day's campus headlines.", 190)),
   p("ns1", "Night Shift", "Rohan Das", 1, "21:00", "23:00", "Lo-fi, late-night chat and listener requests.", 265),
@@ -20,14 +20,14 @@ export const programmes: Programme[] = [
   p("ns6", "Night Shift", "Rohan Das", 6, "21:00", "23:00", "Weekend edition with extended sets.", 265),
 ];
 export const episodes: Episode[] = [
-  { id: "e1", host: "Meera Iyer", duration: 40, audioUrl: "/demo/sample-episode.mp3", title: "Orientation week, explained", show: "The Syllabus", description: "What first-years should actually do in week one. (Demo audio: a 40-second test tone, not a real recording.)", date: "2026-11-20", category: "Campus" },
-  { id: "e2", host: "Kabir Roy", duration: 1980, title: "Inside the inter-college finals", show: "Full Time", description: "Post-match reactions with the winning captain.", date: "2026-11-14", category: "Sports" },
-  { id: "e3", host: "Aanya Sen", duration: 3300, title: "Rainy day playlist", show: "Morning Static", description: "An hour of songs for the monsoon commute.", date: "2026-11-02", category: "Music" },
+  { id: "e1", art: "/demo/ep-orientation.svg", host: "Meera Iyer", duration: 40, audioUrl: "/demo/sample-episode.mp3", title: "Orientation week, explained", show: "The Syllabus", description: "Your first week at iLEAD: finding your people, your classes and your feet.", date: "2026-11-20", category: "Campus" },
+  { id: "e2", art: "/demo/ep-finals.svg", host: "Kabir Roy", duration: 1980, title: "Inside the inter-college finals", show: "Full Time", description: "Full-time whistle: the winning captain on nerves, noise and celebrating after.", date: "2026-11-14", category: "Sports" },
+  { id: "e3", art: "/demo/ep-rainy.svg", host: "Aanya Sen", duration: 3300, title: "Rainy day playlist", show: "Morning Static", description: "An hour of songs to breathe to between revision sessions.", date: "2026-11-02", category: "Music" },
 ];
 export const getRJ = (id: string) => rjs.find(r => r.id === id);
 export const getEpisode = (id: string) => episodes.find(e => e.id === id);
 /** Everything the public pages render. Same shape for sample data and for Control Room data. */
-export type SiteData = { programmes: Programme[]; rjs: RJ[]; shows: Show[]; episodes: Episode[] };
+export type SiteData = { programmes: Programme[]; rjs: RJ[]; shows: Show[]; episodes: Episode[]; demo?: { shows: boolean; rjs: boolean; episodes: boolean } };
 export const pick = {
   rj: (d: SiteData, id: string) => d.rjs.find(r => r.id === id),
   show: (d: SiteData, slug: string) => d.shows.find(s => s.slug === slug),
@@ -38,10 +38,10 @@ export const pick = {
 
 export type Show = { slug: string; name: string; rjId: string; category: string; description: string; hue: number; art?: string; social: { label: string; href: string }[] };
 export const shows: Show[] = [
-  { slug: "morning-static", name: "Morning Static", rjId: "aanya", category: "Music", hue: 190, description: "Your weekday wake-up: indie and alternative tracks, a quick roundup of campus headlines, and the occasional guest from the canteen queue.", social: [{ label: "Instagram", href: "https://instagram.com" }] },
-  { slug: "night-shift", name: "Night Shift", rjId: "rohan", category: "Talk and chill", hue: 265, description: "Lo-fi sets, late-night conversations and listener requests for anyone still awake after hostel curfew.", social: [{ label: "Instagram", href: "https://instagram.com" }, { label: "YouTube", href: "https://youtube.com" }] },
-  { slug: "the-syllabus", name: "The Syllabus", rjId: "meera", category: "Campus", hue: 230, description: "Faculty and alumni talk about study habits, careers and the mistakes they would not repeat.", social: [{ label: "LinkedIn", href: "https://linkedin.com" }] },
-  { slug: "full-time", name: "Full Time", rjId: "kabir", category: "Sports", hue: 150, description: "Match talk, results and player interviews from inter-college fixtures.", social: [{ label: "X", href: "https://x.com" }] },
+  { slug: "morning-static", art: "/demo/show-morning-static.svg", name: "Morning Static", rjId: "aanya", category: "Music", hue: 190, description: "Your wake-up before the first lecture: fresh tracks, fest plans and what’s buzzing at iLEAD.", social: [] },
+  { slug: "night-shift", art: "/demo/show-night-shift.svg", name: "Night Shift", rjId: "rohan", category: "Talk and chill", hue: 265, description: "Exam tomorrow? Study with us. Calm sets, honest talk about stress and songs you ask for.", social: [{ label: "Instagram", href: "https://instagram.com" }, { label: "YouTube", href: "https://youtube.com" }] },
+  { slug: "the-syllabus", art: "/demo/show-the-syllabus.svg", name: "The Syllabus", rjId: "meera", category: "Campus", hue: 230, description: "The way out of the exam maze: study tricks, career talk and advice from people who’ve been there.", social: [] },
+  { slug: "full-time", art: "/demo/show-full-time.svg", name: "Full Time", rjId: "kabir", category: "Sports", hue: 150, description: "The fun side of iLEAD: matches, fests, rivalries and the moments everyone replays.", social: [] },
 ];
 export const getShow = (slug: string) => shows.find(s => s.slug === slug);
 export const sampleData: SiteData = { programmes, rjs, shows, episodes };

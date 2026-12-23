@@ -68,6 +68,17 @@ async function fetchGood(): Promise<Good | null> {
   }
 }
 
+/** A list the Control Room has nothing for is filled with the demo one, so no page is bare before the station adds its own.
+ *  SHOW_DEMO_CONTENT=0 turns this off. */
+export function withDemo(d: SiteData): SiteData {
+  if (process.env.SHOW_DEMO_CONTENT === "0") return d;
+  const demo = { shows: !d.shows.length, rjs: !d.rjs.length, episodes: !d.episodes.length };
+  if (!demo.shows && !demo.rjs && !demo.episodes) return d;
+  // demo RJs must not link to a demo show that is not on the site
+  const rjs = !demo.rjs ? d.rjs : demo.shows ? sampleData.rjs : sampleData.rjs.map(r => ({ ...r, show: "", showSlug: undefined }));
+  return { demo, rjs, shows: demo.shows ? sampleData.shows : d.shows, programmes: demo.shows ? sampleData.programmes : d.programmes, episodes: demo.episodes ? sampleData.episodes : d.episodes };
+}
+
 export async function getSiteContent(): Promise<ContentSource> {
   if (!process.env.CONTROL_ROOM_API_URL || !process.env.CONTROL_ROOM_READ_KEY) return { source: "sample", reason: "not-configured", data: sampleData };
   const now = Date.now();
@@ -78,6 +89,6 @@ export async function getSiteContent(): Promise<ContentSource> {
   }
   if (!good || Date.now() - good.at > ttlMs() + staleMs()) return { source: "sample", reason: "unreachable", data: sampleData };
   const cur = good!;
-  return { source: "control-room", stale: Date.now() - cur.at >= ttlMs() + 1, fetchedAt: cur.at, data: cur.data };
+  return { source: "control-room", stale: Date.now() - cur.at >= ttlMs() + 1, fetchedAt: cur.at, data: withDemo(cur.data) };
 }
 
